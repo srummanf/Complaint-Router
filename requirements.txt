@@ -1,0 +1,14 @@
+requests
+pandas
+numpy
+scikit-learn
+matplotlib
+seaborn
+jupyter
+tqdm
+joblib
+
+# Optional: only needed for the stretch DistilBERT section in the notebook.
+# Uncomment if you want to run it (large download, slow without a GPU).
+# transformers
+# torch
