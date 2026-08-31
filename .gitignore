@@ -8,3 +8,6 @@ data/processed/
 
 models/*.joblib
 
+.claude/
+
+*.log

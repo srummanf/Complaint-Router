@@ -2,11 +2,14 @@ requests
 pandas
 numpy
 scikit-learn
+scipy
 matplotlib
 seaborn
 jupyter
 tqdm
 joblib
+nltk
+wordcloud
 
 # Optional: only needed for the stretch DistilBERT section in the notebook.
 # Uncomment if you want to run it (large download, slow without a GPU).
