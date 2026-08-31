@@ -8,6 +8,7 @@ seaborn
 jupyter
 tqdm
 joblib
+pyarrow
 nltk
 wordcloud
 
