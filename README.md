@@ -26,6 +26,7 @@ ops-facing insight dashboard.
   - [Table of contents](#table-of-contents)
   - [Why this project](#why-this-project)
   - [Highlights](#highlights)
+  - [Feature coverage](#feature-coverage)
   - [Architecture](#architecture)
   - [UML diagrams](#uml-diagrams)
     - [Component / class diagram — inference time](#component--class-diagram--inference-time)
@@ -98,6 +99,38 @@ complaints back to 2011, updated daily.
 - **`route_complaint()`** — a single call: `raw text → lane → (department) → confidence + sentiment + dominant theme`.
 - **Reproducible** — fixed `RANDOM_SEED = 42` everywhere; every stage caches its artifacts so
   downstream notebooks don't recompute.
+
+---
+
+## Feature coverage
+
+Everything the one-liner and description promise is implemented — here is exactly where:
+
+| Capability | Notebook · cell | Status |
+|---|---|---|
+| Read a real consumer-complaint narrative | `00` fetch → `route_complaint()` in `05` takes raw text | ✅ |
+| Text preprocessing — cleaning · tokenization | `01` · *Cleaning → tokenization → stop-word removal → lemmatization* | ✅ |
+| POS-aware lemmatization | `01` · same cell (WordNet + `pos_tag`), cached to `lemma_cache.parquet` | ✅ |
+| Near-duplicate removal (anti-leakage) | `01` · *Deduplicate & drop near-empty narratives* | ✅ |
+| Feature extraction — TF-IDF | `02` · *TF-IDF vectorization* (word 1–2-gram ⊕ `char_wb` 3–5-gram union) | ✅ |
+| EDA (class balance, length, redaction density, word clouds) | `02` · lane-balance / length / redaction / word-cloud cells | ✅ |
+| Sentiment analysis | `03` · whole notebook — VADER `compound`/`pos`/`neu`/`neg` per complaint | ✅ |
+| Topic modeling — LDA | `04` · whole notebook — 10-topic LDA, top terms, topic×lane heatmap | ✅ |
+| Classification — **SVM** and **Random Forest** | `05` · *Stage 1* bake-off (also Logistic Regression + ComplementNB) | ✅ |
+| Hyper-parameter tuning | `05` · *tune the Linear SVM's C on the validation split* | ✅ |
+| Two-stage routing (lane → department) | `05` · *Stage 1* + *Stage 2 – sub-router inside the `Loans` lane* | ✅ |
+| Detailed metrics (accuracy · precision · recall · F1 · ROC-AUC · PR-AUC) | `05` · *Detailed metrics* + *ROC & Precision–Recall curves* cells | ✅ |
+| Confusion matrix + per-class recall | `05` · *Confusion matrix* / *Per-lane recall* | ✅ |
+| Error analysis (real misrouted narratives) | `05` · *Error analysis – the 3 weakest lanes* | ✅ |
+| Held-out test evaluation + end-to-end score | `05` · *End-to-end evaluation on the held-out test set* + *Scoreboard* | ✅ |
+| `route_complaint(text)` — text → lane → dept → confidence + sentiment + theme | `05` · *Routing demo* | ✅ |
+| Ops-facing insight dashboard | `05` · *Per-lane insight dashboard* (volume · recall · sentiment · theme) | ✅ |
+| Saved figures + metric CSVs | `05` · `reports/figures/*.png`, `reports/*.csv` | ✅ |
+| Raw ingest from the live CFPB API | `00` · cursor-paginated CCDB5 pull | ✅ |
+
+**Not built yet** (see [Roadmap](#roadmap)): `route_complaint()` is a notebook function / loadable
+`.joblib`, **not** a deployed service or `pip`-installable package; there is no CLI, no
+calibrated probability, and no DistilBERT baseline.
 
 ---
 
